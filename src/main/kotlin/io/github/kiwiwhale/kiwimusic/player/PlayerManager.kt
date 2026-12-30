@@ -11,7 +11,6 @@ import io.github.kiwiwhale.kiwimusic.panel.PanelPublisher
 import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.coroutines.*
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration.Companion.milliseconds
 
 /** Creates and ends sessions, and reacts to what their players do. */
 @Component
@@ -27,6 +26,9 @@ class PlayerManager(
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun session(guildId: String): Session? = sessions[guildId]
+
+    /** Servers where a song is playing, not paused. */
+    fun playingCount(): Int = sessions.values.count { it.track != null && !it.player.isPaused }
 
     @Synchronized
     fun open(player: LavalinkPlayer, textChannelId: String): Session {
@@ -82,7 +84,7 @@ class PlayerManager(
         session.track = null
         panels.clear(session.guildId)
         session.idleJob = session.scope.launch {
-            delay((5 * 60_000).milliseconds)
+            delay(5 * 60_000)
             background.launch { leave(session.guildId) }
         }
     }

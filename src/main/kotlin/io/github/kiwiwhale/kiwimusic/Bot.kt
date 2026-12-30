@@ -5,6 +5,7 @@ import io.github.kiwiwhale.kiwi.discord.bot.ActivityType
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
 import io.github.kiwiwhale.kiwi.discord.entity.Permission
 import io.github.kiwiwhale.kiwi.kiwi
+import io.github.kiwiwhale.kiwimusic.presence.StatusUpdater
 
 @KiwiApplication
 class KiwiMusic
@@ -18,8 +19,8 @@ fun main() {
         // Privileged: turn on "Message Content Intent" in the Developer Portal, for the music channel.
         intents += Intent.MESSAGE_CONTENT
         intents += Intent.GUILD_MESSAGES
-        activity = "/play · /help"
-        activityType = ActivityType.LISTENING
+        activity = StatusUpdater.WAITING
+        activityType = ActivityType.CUSTOM
         // Joining voice goes through Lavalink, so kiwi cannot work these out for the invite link.
         invitePermissions += listOf(
             Permission.VIEW_CHANNEL, Permission.SEND_MESSAGES, Permission.EMBED_LINKS, Permission.ATTACH_FILES,
