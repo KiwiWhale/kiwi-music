@@ -3,6 +3,7 @@ package io.github.kiwiwhale.kiwimusic.profile
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.annotation.Subscribe
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
+import io.github.kiwiwhale.kiwi.discord.event.Ready
 import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwimusic.config.MusicConfig
 import io.github.kiwiwhale.kiwimusic.util.Resources
@@ -28,7 +29,7 @@ private const val VERSION = "4"
 class ProfileSetup(private val client: DiscordClient, private val store: Store, private val config: MusicConfig) {
     @Subscribe
 //    suspend fun onReady(event: Ready) {
-    suspend fun onReady() {
+    suspend fun onReady(event: Ready) {
         if (!config.applyProfile) return
         step("description") { client.editApplication(DESCRIPTION) }
         step("avatar") { client.editMe(avatar = Resources.bytes("profile/avatar.png")) }

@@ -1,7 +1,7 @@
 package io.github.kiwiwhale.kiwimusic.panel
 
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Subscribe
+import io.github.kiwiwhale.kiwi.annotation.OnStart
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwimusic.util.quietly
 import java.awt.BasicStroke
@@ -67,8 +67,8 @@ object Icons {
 
 @Component
 class IconSetup(private val client: DiscordClient) {
-    @Subscribe
-//    suspend fun onReady(event: Ready) {
+    @OnStart
+//    suspend fun onStart() {
     suspend fun onReady() {
         quietly("Icons") {
             val existing = client.applicationEmojis().associateBy { it.name }
