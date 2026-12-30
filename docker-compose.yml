@@ -1,0 +1,30 @@
+services:
+  yt-cipher:   # solves YouTube's signature scripts for Lavalink; not published outside compose
+    image: ghcr.io/kikkia/yt-cipher:master
+    restart: unless-stopped
+    environment:
+      OVERRIDE_PLAYER_VARIANT: IAS
+
+  lavalink:
+    depends_on: [yt-cipher]
+    image: ghcr.io/lavalink-devs/lavalink:4.2.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2333:2333"   # this computer only, for `gradlew run`
+    environment:
+      LAVALINK_SERVER_PASSWORD: ${KIWI_LAVALINK_PASSWORD:?set it in .env}
+    volumes:
+      - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
+
+  bot:
+    build: .
+    restart: unless-stopped
+    depends_on: [lavalink]
+    env_file: .env
+    environment:
+      KIWI_LAVALINK_URL: http://lavalink:2333
+    volumes:
+      - bot-data:/app/data
+
+volumes:
+  bot-data:

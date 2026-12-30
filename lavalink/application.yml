@@ -1,0 +1,33 @@
+server:
+  port: 2333
+  address: 0.0.0.0   # docker-compose publishes this to 127.0.0.1 only
+
+lavalink:
+  plugins:
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"  # 2.0.0-rc.1 stops after about a minute (youtube-source issue #265)
+      snapshot: false
+  server:
+    password: "${LAVALINK_SERVER_PASSWORD}"
+    playerUpdateInterval: 1   # seconds; keeps lyrics in step
+    sources:
+      youtube: false          # replaced by the plugin above
+      soundcloud: true
+      bandcamp: false
+      twitch: false
+      vimeo: false
+      http: false             # off: users must not make the server open arbitrary URLs
+      local: false
+
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    clients: [WEB, MWEB, TVHTML5_SIMPLY, ANDROID_VR, WEBEMBEDDED]
+    remoteCipher:
+      url: "http://yt-cipher:8001"
+
+logging:
+  level:
+    dev.lavalink.youtube: DEBUG   # shows which client answered or why it failed

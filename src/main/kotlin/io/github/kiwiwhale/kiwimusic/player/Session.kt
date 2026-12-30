@@ -1,0 +1,29 @@
+package io.github.kiwiwhale.kiwimusic.player
+
+import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
+import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
+import io.github.kiwiwhale.kiwimusic.lyrics.Lyrics
+import io.github.kiwiwhale.kiwimusic.util.PositionClock
+import kotlinx.coroutines.*
+
+/** The state of one server's playback. */
+class Session(val player: LavalinkPlayer, @Volatile var textChannelId: String) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val clock = PositionClock()
+
+    /** Who asked for each queued track, by its encoded form. */
+    val requesters = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    @Volatile var track: LavalinkTrack? = null
+    @Volatile var lyrics: Lyrics? = null
+    @Volatile var cover: java.awt.image.BufferedImage? = null
+    @Volatile var searching = false
+    @Volatile var offsetMs = 0L
+    var trackJob: Job? = null
+    var idleJob: Job? = null
+
+    val guildId get() = player.guildId
+
+    @Synchronized
+    fun position(): Long = clock.position(player.position.inWholeMilliseconds, player.isPaused)
+}
