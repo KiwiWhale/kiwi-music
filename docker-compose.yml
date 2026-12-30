@@ -23,6 +23,10 @@ services:
     env_file: .env
     environment:
       KIWI_LAVALINK_URL: http://lavalink:2333
+      KIWI_METRICS_PORT: "8080"   # /health for uptime checks
+      KIWI_METRICS_HOST: 0.0.0.0
+    ports:
+      - "172.17.0.1:8085:8080"   # this server and its containers only
     volumes:
       - bot-data:/app/data
 
