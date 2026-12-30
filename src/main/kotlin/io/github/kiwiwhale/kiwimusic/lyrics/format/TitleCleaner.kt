@@ -1,6 +1,6 @@
 package io.github.kiwiwhale.kiwimusic.lyrics.format
 
-/** Turns video titles such as "IU(아이유) _ Love wins all [MV]" into something lyric sites know. */
+/** Turns video titles such as "IU(아이유) _ Love wins all (MV)" into something lyric sites know. */
 object TitleCleaner {
     private const val NOISE =
         """(official|music\s*video|\bm/?v\b|audio|lyrics?|visualizer|뮤직\s*비디오|공식|가사|\b4k\b|\bhd\b)"""

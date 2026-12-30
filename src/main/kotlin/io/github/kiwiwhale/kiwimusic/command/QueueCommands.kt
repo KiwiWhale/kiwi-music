@@ -36,7 +36,9 @@ class QueueCommands(private val players: PlayerManager, private val controls: Pl
 
     @GuildOnly @Command("queue clear", "현재 곡을 제외하고 대기열 비우기")
     suspend fun clear(context: CommandContext) = controls.run(context) {
-        while (it.player.remove(0) != null) Unit
+        while (it.player.remove(0) != null) {
+            // 대기열 제거
+        }
         "대기열을 비웠어요"
     }
 }

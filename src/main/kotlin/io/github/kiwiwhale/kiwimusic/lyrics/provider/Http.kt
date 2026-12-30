@@ -16,7 +16,7 @@ object Http {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
 
     fun url(base: String, vararg query: Pair<String, Any?>): String =
-        "$base?" + query.filter { it.second != null }.joinToString("&") { (k, v) ->
+        "$base?" + query.filter { it.second != null }.joinToString("&") { [k, v] ->
             "$k=" + URLEncoder.encode(v.toString(), Charsets.UTF_8)
         }
 

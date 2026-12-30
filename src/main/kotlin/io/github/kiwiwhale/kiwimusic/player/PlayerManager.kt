@@ -11,6 +11,7 @@ import io.github.kiwiwhale.kiwimusic.panel.PanelPublisher
 import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.coroutines.*
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Creates and ends sessions, and reacts to what their players do. */
 @Component
@@ -81,7 +82,7 @@ class PlayerManager(
         session.track = null
         panels.clear(session.guildId)
         session.idleJob = session.scope.launch {
-            delay(5 * 60_000)
+            delay((5 * 60_000).milliseconds)
             background.launch { leave(session.guildId) }
         }
     }
