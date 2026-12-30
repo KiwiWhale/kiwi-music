@@ -1,15 +1,14 @@
 package io.github.kiwiwhale.kiwimusic.component
 
-import io.github.kiwiwhale.kiwimusic.card.Notice
-import io.github.kiwiwhale.kiwimusic.card.QueueCard
-import io.github.kiwiwhale.kiwimusic.card.LyricsCard
-import io.github.kiwiwhale.kiwimusic.card.InfoCards
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.annotation.Button
 import io.github.kiwiwhale.kiwi.discord.annotation.Modal
-import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 import io.github.kiwiwhale.kiwi.discord.context.ComponentContext
 import io.github.kiwiwhale.kiwi.discord.context.ModalContext
+import io.github.kiwiwhale.kiwimusic.card.InfoCards
+import io.github.kiwiwhale.kiwimusic.card.LyricsCard
+import io.github.kiwiwhale.kiwimusic.card.Notice
+import io.github.kiwiwhale.kiwimusic.card.QueueCard
 import io.github.kiwiwhale.kiwimusic.player.PlayService
 import io.github.kiwiwhale.kiwimusic.player.PlayerControls
 import io.github.kiwiwhale.kiwimusic.player.PlayerManager
@@ -19,7 +18,7 @@ class PlayerButtons(
     private val controls: PlayerControls,
     private val players: PlayerManager,
     private val playService: PlayService,
-    private val bot: DiscordBot,
+//    private val bot: DiscordBot,
 ) {
     @Button("music:pause") suspend fun pause(context: ComponentContext) = controls.togglePause(context)
     @Button("music:skip") suspend fun skip(context: ComponentContext) = controls.skip(context)

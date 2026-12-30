@@ -2,13 +2,7 @@ package io.github.kiwiwhale.kiwimusic.lyrics
 
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwimusic.config.MusicConfig
-import io.github.kiwiwhale.kiwimusic.lyrics.provider.BetterLyrics
-import io.github.kiwiwhale.kiwimusic.lyrics.provider.LrcLib
-import io.github.kiwiwhale.kiwimusic.lyrics.provider.LyricsPlus
-import io.github.kiwiwhale.kiwimusic.lyrics.provider.NetEase
-import io.github.kiwiwhale.kiwimusic.lyrics.provider.SimpMusic
-import io.github.kiwiwhale.kiwimusic.lyrics.provider.LyricsProvider
-import io.github.kiwiwhale.kiwimusic.lyrics.provider.Unison
+import io.github.kiwiwhale.kiwimusic.lyrics.provider.*
 import kotlinx.coroutines.CancellationException
 
 /** Asks each provider in turn, preferring timed lyrics, and remembers the answers. */

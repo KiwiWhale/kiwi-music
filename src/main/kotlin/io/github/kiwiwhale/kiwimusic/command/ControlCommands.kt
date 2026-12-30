@@ -1,12 +1,13 @@
 package io.github.kiwiwhale.kiwimusic.command
 
-import io.github.kiwiwhale.kiwimusic.util.loopName
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.*
+import io.github.kiwiwhale.kiwi.discord.annotation.Command
+import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwimusic.player.PlayerControls
 import io.github.kiwiwhale.kiwimusic.util.TimeFormat
+import io.github.kiwiwhale.kiwimusic.util.loopName
 import kotlin.time.Duration
 
 @Component
@@ -35,6 +36,6 @@ class ControlCommands(private val controls: PlayerControls) {
     @GuildOnly @Command("loop", "반복 모드 설정")
     suspend fun loop(context: CommandContext, mode: LoopMode) = controls.run(context) {
         it.player.loop = mode
-        "${loopName(mode.name)}"
+        loopName(mode.name)
     }
 }

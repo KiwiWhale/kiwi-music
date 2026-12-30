@@ -4,7 +4,10 @@ import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
 import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
 import io.github.kiwiwhale.kiwimusic.lyrics.Lyrics
 import io.github.kiwiwhale.kiwimusic.util.PositionClock
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 
 /** The state of one server's playback. */
 class Session(val player: LavalinkPlayer, @Volatile var textChannelId: String) {

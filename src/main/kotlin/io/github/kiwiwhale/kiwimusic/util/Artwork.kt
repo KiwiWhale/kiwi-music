@@ -6,11 +6,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.awt.image.BufferedImage
 import java.net.URI
-import javax.imageio.ImageIO
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import javax.imageio.ImageIO
 
 /** The cover drawn into the player picture. */
 object Artwork {
@@ -28,7 +28,7 @@ object Artwork {
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -46,7 +46,7 @@ object Artwork {
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             track.artworkUrl
         }
     }

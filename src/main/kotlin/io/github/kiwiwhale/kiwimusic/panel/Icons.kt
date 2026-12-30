@@ -3,9 +3,10 @@ package io.github.kiwiwhale.kiwimusic.panel
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.annotation.Subscribe
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
-import io.github.kiwiwhale.kiwi.discord.event.Ready
 import io.github.kiwiwhale.kiwimusic.util.quietly
-import java.awt.*
+import java.awt.BasicStroke
+import java.awt.Color
+import java.awt.RenderingHints
 import java.awt.geom.Path2D
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -67,7 +68,8 @@ object Icons {
 @Component
 class IconSetup(private val client: DiscordClient) {
     @Subscribe
-    suspend fun onReady(event: Ready) {
+//    suspend fun onReady(event: Ready) {
+    suspend fun onReady() {
         quietly("Icons") {
             val existing = client.applicationEmojis().associateBy { it.name }
             for (name in Icons.names) {

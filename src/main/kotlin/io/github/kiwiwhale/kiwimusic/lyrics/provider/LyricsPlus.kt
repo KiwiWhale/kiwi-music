@@ -1,8 +1,8 @@
 package io.github.kiwiwhale.kiwimusic.lyrics.provider
 
+import io.github.kiwiwhale.kiwimusic.lyrics.LyricLine
 import io.github.kiwiwhale.kiwimusic.lyrics.Lyrics
 import io.github.kiwiwhale.kiwimusic.lyrics.SongQuery
-import io.github.kiwiwhale.kiwimusic.lyrics.LyricLine
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 

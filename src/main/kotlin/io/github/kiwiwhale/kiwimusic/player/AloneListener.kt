@@ -7,6 +7,7 @@ import io.github.kiwiwhale.kiwi.discord.event.VoiceStateUpdate
 import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.coroutines.*
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 
 // Just long enough not to react to someone switching channels and back.
 private const val WAIT = 1_500L
@@ -27,7 +28,7 @@ class AloneListener(private val bot: DiscordBot, private val voice: VoiceAccess,
         leaving.computeIfAbsent(guildId) {
             println("[퇴장] 음성 채널에 아무도 없어요.")
             scope.launch {
-                delay(WAIT)
+                delay(WAIT.milliseconds)
                 // Removed first: our own leaving raises another event.
                 leaving.remove(guildId)
                 if (alone(guildId)) quietly {

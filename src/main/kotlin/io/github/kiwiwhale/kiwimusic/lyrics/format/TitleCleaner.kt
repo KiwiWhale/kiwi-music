@@ -2,21 +2,21 @@ package io.github.kiwiwhale.kiwimusic.lyrics.format
 
 /** Turns video titles such as "IU(아이유) _ Love wins all [MV]" into something lyric sites know. */
 object TitleCleaner {
-    private val noise =
+    private const val NOISE =
         """(official|music\s*video|\bm/?v\b|audio|lyrics?|visualizer|뮤직\s*비디오|공식|가사|\b4k\b|\bhd\b)"""
-    private val bracketed = Regex("""[\(\[【][^\)\]】]*$noise[^\)\]】]*[\)\]】]""", RegexOption.IGNORE_CASE)
+    private val bracketed = Regex("""[(\[【][^)\]】]*$NOISE[^)\]】]*[)\]】]""", RegexOption.IGNORE_CASE)
     private val trailing = Regex("""\s+(official\s+)?(music\s+video|m/?v)\s*$""", RegexOption.IGNORE_CASE)
     private val separator = Regex("""\s+[-–—_|]\s+""")
 
     // "정리ㅣLyrics/가사": a tail behind a bar that only describes the video.
-    private val barTail = Regex("""\s*[ㅣ｜│|][^ㅣ｜│|]*$noise[^ㅣ｜│|]*$""", RegexOption.IGNORE_CASE)
+    private val barTail = Regex("""\s*[ㅣ｜│|][^ㅣ｜│|]*$NOISE[^ㅣ｜│|]*$""", RegexOption.IGNORE_CASE)
     private val wordTail = Regex("""\s+(가사|lyrics)(\s*/\s*(가사|lyrics))?\s*$""", RegexOption.IGNORE_CASE)
 
     // 범진 '인사'
     private val quoted = Regex("""^(.+?)\s+['‘]([^'‘’]*[가-힣][^'‘’]*)['’](\s.*)?$""")
 
     fun clean(title: String, author: String): Pair<String, String> {
-        val (name, artist) = split(title, author)
+        val [name, artist] = split(title, author)
         return name to withoutAlias(artist)
     }
 
@@ -44,5 +44,5 @@ object TitleCleaner {
     private fun withoutAlias(name: String) = name.replace(Regex("""\s*\([^)]*\)"""), "").trim().ifEmpty { name.trim() }
 
     fun key(text: String): String =
-        text.lowercase().replace(Regex("""[\(\[][^\)\]]*[\)\]]"""), "").filter { it.isLetterOrDigit() }
+        text.lowercase().replace(Regex("""[(\[][^)\]]*[)\]]"""), "").filter { it.isLetterOrDigit() }
 }

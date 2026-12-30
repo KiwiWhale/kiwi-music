@@ -1,6 +1,5 @@
 package io.github.kiwiwhale.kiwimusic.player
 
-import io.github.kiwiwhale.kiwimusic.panel.PlayerPanel
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
@@ -8,10 +7,12 @@ import io.github.kiwiwhale.kiwimusic.lyrics.LyricsService
 import io.github.kiwiwhale.kiwimusic.lyrics.SongQuery
 import io.github.kiwiwhale.kiwimusic.lyrics.format.TitleCleaner
 import io.github.kiwiwhale.kiwimusic.panel.PanelPublisher
+import io.github.kiwiwhale.kiwimusic.panel.PlayerPanel
 import io.github.kiwiwhale.kiwimusic.util.Artwork
 import io.github.kiwiwhale.kiwimusic.util.EndWatch
 import io.github.kiwiwhale.kiwimusic.util.Songs
 import kotlinx.coroutines.*
+import kotlin.time.Duration.Companion.milliseconds
 
 /** While a song plays: looks up its lyrics and keeps the panel in step. */
 @Component
@@ -52,7 +53,7 @@ class TrackFollower(
                 shownState = state
                 shownAt = now
             }
-            delay(250)
+            delay(250.milliseconds)
         }
         search.cancel()
         cover.cancel()
@@ -75,7 +76,7 @@ class TrackFollower(
 
     private suspend fun findLyrics(session: Session, track: LavalinkTrack) {
         if (!track.isStream) {
-            val (title, artist) = TitleCleaner.clean(track.title, track.author)
+            val [title, artist] = TitleCleaner.clean(track.title, track.author)
             val videoId = track.uri?.takeIf { track.source == "youtube" }
                 ?.substringAfter("v=", "")?.substringBefore('&')?.ifEmpty { null }
             session.lyrics = lyricsService.find(SongQuery(title, artist, (Songs.length(track) ?: 0) / 1000, videoId,
