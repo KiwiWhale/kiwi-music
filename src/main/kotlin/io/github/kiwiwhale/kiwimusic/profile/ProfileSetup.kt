@@ -10,25 +10,24 @@ import io.github.kiwiwhale.kiwimusic.util.Resources
 import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.util.*
+import java.util.Base64
 
 /** "About me" on the bot's profile. Discord allows 400 characters. */
 private val DESCRIPTION = """
     **Kiwi Music**
+    노래를 틀면 가사가 따라와요.
 
-    `/play` 곡 재생
-    `/channel setup` 전용 채널
-    `/help` 사용법
+    음성 채널에 들어가 전용 채널에 제목이나 링크를 보내면 재생돼요.
+    대기열, 반복, 셔플, 볼륨은 버튼으로 바꿀 수 있어요.
 """.trimIndent()
 
 /** Raise this after changing the text or the images, so they are sent again. */
-private const val VERSION = "4"
+private const val VERSION = "5"
 
 /** Gives the bot its description, avatar and banner once. MUSIC_APPLY_PROFILE=false turns it off. */
 @Component
 class ProfileSetup(private val client: DiscordClient, private val store: Store, private val config: MusicConfig) {
     @Subscribe
-//    suspend fun onReady(event: Ready) {
     suspend fun onReady(event: Ready) {
         if (!config.applyProfile) return
         step("description") { client.editApplication(DESCRIPTION) }
