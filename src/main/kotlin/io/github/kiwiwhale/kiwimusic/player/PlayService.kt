@@ -6,12 +6,22 @@ import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
 import io.github.kiwiwhale.kiwimusic.link.LinkResolver
 import io.github.kiwiwhale.kiwimusic.util.LinkPolicy
 import io.github.kiwiwhale.kiwimusic.util.Songs
+import io.github.kiwiwhale.kiwimusic.util.TimeFormat
 import kotlinx.coroutines.CancellationException
 
 private const val QUEUE_LIMIT = 500
 
-/** What to tell the user. */
-data class Answer(val text: String)
+/** What to tell the user: a plain notice, or the song that was just added. */
+data class Answer(val text: String, val added: Added? = null)
+
+data class Added(
+    val status: String,
+    val title: String,
+    val url: String?,
+    val artist: String,
+    val length: String,
+    val artwork: String?,
+)
 
 /** Shared by /play and messages in the music channel. */
 @Component
@@ -56,14 +66,20 @@ class PlayService(
         val place = player.upcoming.size + 1
         player.playAll(tracks)
         val first = tracks[0]
-        val name = Songs.plain(Songs.title(first))
-        val title = first.uri?.let { "[$name](<$it>)" } ?: name
         val status = when {
             tracks.size > 1 -> "${tracks.size}곡을 대기열에 추가"
             starts -> "바로 재생"
             else -> "대기열 ${place}번에 추가"
         }
-        return Answer("**$title** · ${Songs.plain(Songs.artist(first))}\n$status")
+        val added = Added(
+            status = status,
+            title = Songs.title(first),
+            url = first.uri,
+            artist = Songs.artist(first),
+            length = if (first.isStream) "LIVE" else Songs.length(first)?.let(TimeFormat::time) ?: "-:--",
+            artwork = first.artworkUrl,
+        )
+        return Answer(status, added)
     }
 
     private fun problem(title: String, hint: String = "") = Answer("!!$title\n$hint")

@@ -1,21 +1,20 @@
 package io.github.kiwiwhale.kiwimusic.command
 
+import io.github.kiwiwhale.kiwimusic.card.AddedCard
+import io.github.kiwiwhale.kiwimusic.card.Notice
+import io.github.kiwiwhale.kiwimusic.panel.PlayerPanel
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Autocomplete
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.Choice
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
-import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.lavalink.Lavalink
 import io.github.kiwiwhale.kiwi.lavalink.model.LoadResult
-import io.github.kiwiwhale.kiwimusic.card.Notice
+import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwimusic.panel.PanelPublisher
-import io.github.kiwiwhale.kiwimusic.panel.PlayerPanel
+import io.github.kiwiwhale.kiwimusic.player.find
 import io.github.kiwiwhale.kiwimusic.player.PlayService
 import io.github.kiwiwhale.kiwimusic.player.PlayerManager
 import io.github.kiwiwhale.kiwimusic.player.VoiceAccess
-import io.github.kiwiwhale.kiwimusic.player.find
 import io.github.kiwiwhale.kiwimusic.util.Songs
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
@@ -33,7 +32,7 @@ class PlayCommands(
     suspend fun play(context: CommandContext, query: String): OutgoingMessage {
         context.defer()
         val answer = playService.play(context.guildId!!, context.user.id, context.channelId!!, query)
-        return Notice.of(answer.text)
+        return AddedCard.of(answer, context.user.id)
     }
 
     /** Suggestions while typing. The chosen value is the video's link. */
