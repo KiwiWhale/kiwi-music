@@ -1,18 +1,20 @@
 package io.github.kiwiwhale.kiwimusic.command
 
+import io.github.kiwiwhale.kiwimusic.card.Notice
+import io.github.kiwiwhale.kiwimusic.card.LyricsCard
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.message
-import io.github.kiwiwhale.kiwimusic.card.LyricsCard
-import io.github.kiwiwhale.kiwimusic.card.Notice
+import io.github.kiwiwhale.kiwimusic.player.PlaybackStore
 import io.github.kiwiwhale.kiwimusic.player.PlayerControls
 import io.github.kiwiwhale.kiwimusic.player.PlayerManager
 
 @Component
-class LyricsCommands(private val players: PlayerManager, private val controls: PlayerControls) {
+class LyricsCommands(private val players: PlayerManager, private val controls: PlayerControls,
+    private val store: PlaybackStore,
+) {
     @GuildOnly @Command("lyrics show", "현재 곡의 전체 가사 (나에게만 보임)")
     fun show(context: CommandContext): OutgoingMessage {
         val session = players.session(context.guildId!!)
@@ -26,6 +28,7 @@ class LyricsCommands(private val players: PlayerManager, private val controls: P
     @GuildOnly @Command("lyrics sync", "가사 싱크 조절(초). 가사가 늦으면 +, 빠르면 -")
     suspend fun sync(context: CommandContext, seconds: Double) = controls.run(context) {
         it.offsetMs = (seconds.coerceIn(-60.0, 60.0) * 1000).toLong()
-        "가사 싱크를 ${it.offsetMs / 1000.0}초로 맞췄어요"
+        it.track?.let { track -> store.setOffset(it.guildId, track, it.offsetMs) }
+        "가사 싱크를 ${it.offsetMs / 1000.0}초로 맞췄어요\n이 곡은 다음에도 같은 값으로 틀어요."
     }
 }

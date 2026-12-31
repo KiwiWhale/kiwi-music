@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwimusic.player
 
+import io.github.kiwiwhale.kiwimusic.panel.PlayerPanel
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
@@ -7,12 +8,13 @@ import io.github.kiwiwhale.kiwimusic.lyrics.LyricsService
 import io.github.kiwiwhale.kiwimusic.lyrics.SongQuery
 import io.github.kiwiwhale.kiwimusic.lyrics.format.TitleCleaner
 import io.github.kiwiwhale.kiwimusic.panel.PanelPublisher
-import io.github.kiwiwhale.kiwimusic.panel.PlayerPanel
 import io.github.kiwiwhale.kiwimusic.util.Artwork
 import io.github.kiwiwhale.kiwimusic.util.EndWatch
 import io.github.kiwiwhale.kiwimusic.util.Songs
 import kotlinx.coroutines.*
-import kotlin.time.Duration.Companion.milliseconds
+
+/** Discord still has to hand the new picture to the listener after our edit returns. */
+private const val VIEWER_DELAY_MS = 500L
 
 /** While a song plays: looks up its lyrics and keeps the panel in step. */
 @Component
@@ -31,6 +33,15 @@ class TrackFollower(
         var shownAt = 0L
         var joined = false
         val end = EndWatch()
+        // How long an edit has been taking, drawing and upload included.
+        var editMs = 700L
+        // Read the position all the time: an upload would otherwise leave the clock behind the song.
+        val clock = launch {
+            while (isActive) {
+                session.position()
+                delay(50)
+            }
+        }
         while (isActive) {
             val inChannel = voice.botChannel(session.guildId) != null
             if (joined && !inChannel) break
@@ -41,20 +52,29 @@ class TrackFollower(
                 advance(session, track)
                 awaitCancellation()
             }
-            val position = session.position()
-            val line = session.lyrics?.takeIf { it.synced }?.lineAt(position + session.offsetMs) ?: -1
+            // Draw what will be sung when the picture arrives, not what is sung now.
+            val lead = if (player.isPaused) 0 else (editMs + VIEWER_DELAY_MS).coerceAtMost(2_500)
+            val position = session.position() + lead
+            val sungAt = position + session.offsetMs
+            val lyrics = session.lyrics?.takeIf { it.synced }
+            val line = lyrics?.lineAt(sungAt) ?: -1
+            val untilNext = lyrics?.lines?.getOrNull(line + 1)?.let { it.timeMs - sungAt }
             val state = "${session.cover?.hashCode()}|${player.isPaused}|${player.loop}|${player.volume}|${session.searching}|${player.upcoming.size}"
             val now = System.currentTimeMillis()
-            // Edit on change only, and never faster than Discord's rate limit likes.
-            val due = line != shownLine || state != shownState || (!player.isPaused && now - shownAt >= 5_000)
-            if (due && now - shownAt >= 1_500) {
+            // A progress-only edit must not be in the way when the next line is due.
+            val tick = !player.isPaused && now - shownAt >= 5_000 && (untilNext == null || untilNext > 2_000)
+            val due = line != shownLine || state != shownState || tick
+            // Never faster than Discord's rate limit likes.
+            if (due && now - shownAt >= 1_100) {
                 panels.show(session.guildId, session.textChannelId, PlayerPanel.view(session, track, position, line))
+                editMs = (editMs * 3 + (System.currentTimeMillis() - now)) / 4
                 shownLine = line
                 shownState = state
                 shownAt = now
             }
-            delay(250.milliseconds)
+            delay(100)
         }
+        clock.cancel()
         search.cancel()
         cover.cancel()
     }
@@ -75,13 +95,17 @@ class TrackFollower(
     }
 
     private suspend fun findLyrics(session: Session, track: LavalinkTrack) {
-        if (!track.isStream) {
-            val [title, artist] = TitleCleaner.clean(track.title, track.author)
-            val videoId = track.uri?.takeIf { track.source == "youtube" }
-                ?.substringAfter("v=", "")?.substringBefore('&')?.ifEmpty { null }
-            session.lyrics = lyricsService.find(SongQuery(title, artist, (Songs.length(track) ?: 0) / 1000, videoId,
-                TitleCleaner.artistNames(track.title, track.author)))
-        }
+        if (!track.isStream) session.lyrics = lyricsService.find(query(track))
         session.searching = false
+        // Look up the next song ahead of time; the answer is remembered.
+        session.player.upcoming.firstOrNull()?.takeIf { !it.isStream }?.let { lyricsService.find(query(it)) }
+    }
+
+    private fun query(track: LavalinkTrack): SongQuery {
+        val (title, artist) = TitleCleaner.clean(track.title, track.author)
+        val videoId = track.uri?.takeIf { track.source == "youtube" }
+            ?.substringAfter("v=", "")?.substringBefore('&')?.ifEmpty { null }
+        return SongQuery(title, artist, (Songs.length(track) ?: 0) / 1000, videoId,
+            TitleCleaner.artistNames(track.title, track.author))
     }
 }

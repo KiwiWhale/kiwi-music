@@ -1,17 +1,37 @@
 package io.github.kiwiwhale.kiwimusic.command
 
+import io.github.kiwiwhale.kiwimusic.util.loopName
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
+import io.github.kiwiwhale.kiwimusic.card.Notice
+import io.github.kiwiwhale.kiwimusic.player.PlaybackStore
 import io.github.kiwiwhale.kiwimusic.player.PlayerControls
+import io.github.kiwiwhale.kiwimusic.player.PlayerManager
+import io.github.kiwiwhale.kiwimusic.player.VoiceAccess
+import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwimusic.util.TimeFormat
-import io.github.kiwiwhale.kiwimusic.util.loopName
 import kotlin.time.Duration
 
 @Component
-class ControlCommands(private val controls: PlayerControls) {
+class ControlCommands(
+    private val controls: PlayerControls,
+    private val store: PlaybackStore,
+    private val players: PlayerManager,
+    private val voice: VoiceAccess,
+) {
+    @GuildOnly @Command("autoplay", "대기열이 끝나면 비슷한 곡 이어 틀기")
+    fun autoplay(context: CommandContext, enabled: Boolean): OutgoingMessage {
+        val guildId = context.guildId!!
+        // While music plays, only its listeners decide.
+        if (players.session(guildId)?.player?.current != null && !voice.sharesChannel(guildId, context.user.id)) {
+            return Notice.of("!!같은 음성 채널에 들어와 주세요", private = true)
+        }
+        store.setAutoplay(guildId, enabled)
+        return Notice.of(if (enabled) "자동 재생을 켰어요" else "자동 재생을 껐어요", private = true)
+    }
+
     @GuildOnly @Command("pause", "일시정지 / 다시 재생")
     suspend fun pause(context: CommandContext) = controls.togglePause(context)
 
@@ -36,6 +56,6 @@ class ControlCommands(private val controls: PlayerControls) {
     @GuildOnly @Command("loop", "반복 모드 설정")
     suspend fun loop(context: CommandContext, mode: LoopMode) = controls.run(context) {
         it.player.loop = mode
-        loopName(mode.name)
+        "${loopName(mode.name)}"
     }
 }

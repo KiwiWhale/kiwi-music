@@ -4,10 +4,7 @@ import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
 import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
 import io.github.kiwiwhale.kiwimusic.lyrics.Lyrics
 import io.github.kiwiwhale.kiwimusic.util.PositionClock
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.*
 
 /** The state of one server's playback. */
 class Session(val player: LavalinkPlayer, @Volatile var textChannelId: String) {
@@ -22,6 +19,21 @@ class Session(val player: LavalinkPlayer, @Volatile var textChannelId: String) {
     @Volatile var cover: java.awt.image.BufferedImage? = null
     @Volatile var searching = false
     @Volatile var offsetMs = 0L
+    @Volatile var stoppedByUser = false
+    @Volatile var failures = 0
+    val retried: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private val history = LinkedHashSet<String>()
+
+    /** Recently played addresses and titles, so autoplay does not go in circles. */
+    @Synchronized
+    fun remember(vararg keys: String?) {
+        keys.filterNotNull().filter { it.isNotEmpty() }.forEach { history.remove(it); history.add(it) }
+        while (history.size > 100) history.remove(history.first())
+    }
+
+    @Synchronized
+    fun played(): Set<String> = history.toSet()
+
     var trackJob: Job? = null
     var idleJob: Job? = null
 

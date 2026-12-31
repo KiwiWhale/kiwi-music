@@ -77,7 +77,7 @@ object PlayerPanel {
 
     private fun details(session: Session, track: LavalinkTrack): String {
         val facts = listOfNotNull(
-            session.requesters[track.encoded]?.let { "신청자 <@$it>" },
+            session.requesters[track.encoded]?.let { "신청자 <@$it>" } ?: "자동 재생",
             "볼륨 ${session.player.volume}%",
             loopName(session.player.loop.name).takeIf { it != "반복 끔" },
             session.player.upcoming.size.takeIf { it > 0 }?.let { "대기 ${it}곡" },

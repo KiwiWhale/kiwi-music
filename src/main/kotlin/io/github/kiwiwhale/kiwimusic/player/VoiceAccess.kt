@@ -10,6 +10,8 @@ class VoiceAccess(private val bot: DiscordBot) {
 
     fun userChannel(guildId: String, userId: String): String? = bot.cache.voiceState(guildId, userId)?.channelId
 
+    fun hasListeners(channelId: String): Boolean = bot.cache.voiceMembers(channelId).any { !it.user.bot }
+
     fun sharesChannel(guildId: String, userId: String): Boolean {
         val user = userChannel(guildId, userId) ?: return false
         return user == botChannel(guildId)

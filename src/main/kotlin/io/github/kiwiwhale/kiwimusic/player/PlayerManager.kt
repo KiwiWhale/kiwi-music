@@ -19,6 +19,9 @@ class PlayerManager(
     private val client: DiscordClient,
     private val panels: PanelPublisher,
     private val follower: TrackFollower,
+    private val store: PlaybackStore,
+    private val recommender: Recommender,
+    private val voice: VoiceAccess,
 ) {
     private val sessions = ConcurrentHashMap<String, Session>()
 
@@ -26,6 +29,8 @@ class PlayerManager(
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun session(guildId: String): Session? = sessions[guildId]
+
+    fun all(): Collection<Session> = sessions.values
 
     /** Servers where a song is playing, not paused. */
     fun playingCount(): Int = sessions.values.count { it.track != null && !it.player.isPaused }
@@ -47,6 +52,9 @@ class PlayerManager(
     }
 
     suspend fun leave(guildId: String) {
+        // Shutting down: what is playing is kept for the next start.
+        if (store.closing) return
+        store.forget(guildId)
         sessions.remove(guildId)?.let {
             it.trackJob?.cancelAndJoin()
             it.scope.cancel()
@@ -58,10 +66,8 @@ class PlayerManager(
     private suspend fun onEvent(session: Session, event: PlayerEvent<LavalinkTrack>) {
         when (event) {
             is PlayerEvent.Started -> start(session, event.track)
-            is PlayerEvent.Ended -> {}
-            is PlayerEvent.Failed -> quietly {
-                client.send(session.textChannelId, "**${Markdown.escape(event.track.title)}** 재생 실패: ${event.message}")
-            }
+            is PlayerEvent.Ended -> session.failures = 0
+            is PlayerEvent.Failed -> quietly { recover(session, event) }
             PlayerEvent.QueueEnded -> finish(session)
         }
     }
@@ -72,20 +78,57 @@ class PlayerManager(
         session.track = track
         session.lyrics = null
         session.searching = true
-        session.offsetMs = 0
+        session.offsetMs = store.offset(session.guildId, track)
+        session.stoppedByUser = false
+        session.remember(track.uri, recommender.key(track))
         session.trackJob = session.scope.launch {
             follower.follow(session, track)
             background.launch { leave(session.guildId) }
         }
     }
 
+    /** Tries the song from another source once before giving up on it. */
+    private suspend fun recover(session: Session, event: PlayerEvent.Failed<LavalinkTrack>) {
+        val broken = event.track
+        session.failures++
+        val other = if (session.retried.add(recommender.key(broken))) recommender.replacement(broken) else null
+        if (other == null || sessions[session.guildId] !== session) {
+            client.send(session.textChannelId, "**${Markdown.escape(broken.title)}** 재생 실패: ${event.message}")
+            return
+        }
+        session.requesters[broken.encoded]?.let { session.requesters[other.encoded] = it }
+        val player = session.player
+        player.play(other)
+        // Next in line, if something else has started meanwhile.
+        if (player.upcoming.size > 1 && player.upcoming.last().encoded == other.encoded) {
+            player.move(player.upcoming.lastIndex, 0)
+        }
+    }
+
     private suspend fun finish(session: Session) {
+        // A replacement or a new request got in before we heard the queue had ended.
+        if (session.player.current != null) return
         session.trackJob?.cancelAndJoin()
+        val last = session.track
+        if (last != null && autoplay(session, last)) return
+        store.forget(session.guildId)
         session.track = null
         panels.clear(session.guildId)
         session.idleJob = session.scope.launch {
             delay(5 * 60_000)
             background.launch { leave(session.guildId) }
         }
+    }
+
+    private suspend fun autoplay(session: Session, last: LavalinkTrack): Boolean {
+        val guildId = session.guildId
+        // Not after "stop", and not round and round when nothing will play.
+        if (session.stoppedByUser || session.failures >= 3 || !store.autoplay(guildId)) return false
+        val channel = voice.botChannel(guildId) ?: return false
+        if (!voice.hasListeners(channel)) return false
+        val next = recommender.next(last, session.played()) ?: return false
+        if (sessions[guildId] !== session || session.stoppedByUser) return false
+        if (session.player.current == null) session.player.play(next)
+        return true
     }
 }

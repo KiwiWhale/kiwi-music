@@ -1,10 +1,10 @@
 package io.github.kiwiwhale.kiwimusic.player
 
+import io.github.kiwiwhale.kiwimusic.util.loopName
+import io.github.kiwiwhale.kiwimusic.card.Notice
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.context.InteractionContext
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
-import io.github.kiwiwhale.kiwimusic.card.Notice
-import io.github.kiwiwhale.kiwimusic.util.loopName
 import kotlin.time.Duration
 
 /** Checks who may control the player, then answers privately. Used by commands and buttons. */
@@ -55,6 +55,7 @@ class PlayerControls(private val players: PlayerManager, private val voice: Voic
     }
 
     suspend fun stop(context: InteractionContext) = run(context) {
+        it.stoppedByUser = true
         it.player.stop()
         "재생을 정지했어요\n대기열도 비웠어요."
     }
@@ -66,6 +67,6 @@ class PlayerControls(private val players: PlayerManager, private val voice: Voic
 
     suspend fun cycleLoop(context: InteractionContext) = run(context) {
         it.player.loop = LoopMode.entries[(it.player.loop.ordinal + 1) % LoopMode.entries.size]
-        loopName(it.player.loop.name)
+        "${loopName(it.player.loop.name)}"
     }
 }
