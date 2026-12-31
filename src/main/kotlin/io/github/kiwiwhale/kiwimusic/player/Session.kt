@@ -16,7 +16,8 @@ class Session(val player: LavalinkPlayer, @Volatile var textChannelId: String) {
 
     @Volatile var track: LavalinkTrack? = null
     @Volatile var lyrics: Lyrics? = null
-    @Volatile var cover: java.awt.image.BufferedImage? = null
+    /** Stretches of the current video without music. */
+    @Volatile var silent: List<LongRange> = emptyList()
     @Volatile var searching = false
     @Volatile var offsetMs = 0L
     @Volatile var stoppedByUser = false
@@ -38,6 +39,9 @@ class Session(val player: LavalinkPlayer, @Volatile var textChannelId: String) {
     var idleJob: Job? = null
 
     val guildId get() = player.guildId
+
+    @Synchronized
+    fun jump(to: Long) = clock.jump(to)
 
     @Synchronized
     fun position(): Long = clock.position(player.position.inWholeMilliseconds, player.isPaused)

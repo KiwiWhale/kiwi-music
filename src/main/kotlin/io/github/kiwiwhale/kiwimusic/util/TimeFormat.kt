@@ -8,6 +8,9 @@ object TimeFormat {
 
     fun bar(position: Long, length: Long, width: Int = 14): String {
         val at = if (length <= 0) 0 else (position * width / length).toInt().coerceIn(0, width)
-        return "▰".repeat(at) + "▱".repeat(width - at)
+        // One struck-through stretch of blank letters draws a line with no joints.
+        // An empty stretch would show as bare "~~~~", so it is left out.
+        fun line(cells: Int) = if (cells > 0) "~~${"\u3164".repeat(cells)}~~" else ""
+        return line(at) + "●" + line(width - at)
     }
 }

@@ -4,9 +4,7 @@ import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.OnStart
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwimusic.util.quietly
-import java.awt.BasicStroke
-import java.awt.Color
-import java.awt.RenderingHints
+import java.awt.*
 import java.awt.geom.Path2D
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -68,8 +66,7 @@ object Icons {
 @Component
 class IconSetup(private val client: DiscordClient) {
     @OnStart
-//    suspend fun onStart() {
-    suspend fun onReady() {
+    suspend fun onStart() {
         quietly("Icons") {
             val existing = client.applicationEmojis().associateBy { it.name }
             for (name in Icons.names) {

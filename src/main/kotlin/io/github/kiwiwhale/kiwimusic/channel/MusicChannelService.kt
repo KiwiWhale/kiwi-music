@@ -1,9 +1,9 @@
 package io.github.kiwiwhale.kiwimusic.channel
 
+import io.github.kiwiwhale.kiwimusic.panel.IdlePanel
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.entity.ChannelType
-import io.github.kiwiwhale.kiwimusic.panel.IdlePanel
 import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

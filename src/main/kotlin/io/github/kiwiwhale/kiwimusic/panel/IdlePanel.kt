@@ -1,9 +1,9 @@
 package io.github.kiwiwhale.kiwimusic.panel
 
+import io.github.kiwiwhale.kiwimusic.util.Resources
 import io.github.kiwiwhale.kiwi.discord.message.ButtonStyle
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.message
-import io.github.kiwiwhale.kiwimusic.util.Resources
 
 /** What the music channel shows while nothing plays. */
 object IdlePanel {

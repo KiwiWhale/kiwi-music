@@ -54,7 +54,8 @@ class PlayCommands(
         val session = players.session(guildId)
         val track = session?.track ?: return Notice.of("!!재생 중인 곡이 없어요", private = true)
         session.textChannelId = context.channelId!!
-        panels.repost(guildId, session.textChannelId, PlayerPanel.view(session, track, session.position(), -1))
+        val position = session.position()
+        panels.repost(guildId, session.textChannelId, PlayerPanel.view(session, track, position, PlayerPanel.lineAt(session, position)))
         return Notice.of("플레이어를 다시 불러왔어요", private = true)
     }
 

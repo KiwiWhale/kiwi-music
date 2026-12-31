@@ -1,14 +1,13 @@
 package io.github.kiwiwhale.kiwimusic.command
 
+import io.github.kiwiwhale.kiwimusic.card.Notice
+import io.github.kiwiwhale.kiwimusic.card.QueueCard
 import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.annotation.GuildOnly
+import io.github.kiwiwhale.kiwi.discord.annotation.*
 import io.github.kiwiwhale.kiwi.discord.context.CommandContext
 import io.github.kiwiwhale.kiwi.discord.message.Markdown
 import io.github.kiwiwhale.kiwi.discord.message.OutgoingMessage
 import io.github.kiwiwhale.kiwi.discord.message.message
-import io.github.kiwiwhale.kiwimusic.card.Notice
-import io.github.kiwiwhale.kiwimusic.card.QueueCard
 import io.github.kiwiwhale.kiwimusic.player.PlayerControls
 import io.github.kiwiwhale.kiwimusic.player.PlayerManager
 
@@ -36,9 +35,7 @@ class QueueCommands(private val players: PlayerManager, private val controls: Pl
 
     @GuildOnly @Command("queue clear", "현재 곡을 제외하고 대기열 비우기")
     suspend fun clear(context: CommandContext) = controls.run(context) {
-        while (it.player.remove(0) != null) {
-            // 대기열 제거
-        }
+        while (it.player.remove(0) != null) Unit
         "대기열을 비웠어요"
     }
 }

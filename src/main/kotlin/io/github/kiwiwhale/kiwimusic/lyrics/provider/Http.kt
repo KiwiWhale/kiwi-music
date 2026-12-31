@@ -16,7 +16,7 @@ object Http {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
 
     fun url(base: String, vararg query: Pair<String, Any?>): String =
-        "$base?" + query.filter { it.second != null }.joinToString("&") { [k, v] ->
+        base + "?" + query.filter { it.second != null }.joinToString("&") { (k, v) ->
             "$k=" + URLEncoder.encode(v.toString(), Charsets.UTF_8)
         }
 
@@ -30,7 +30,7 @@ object Http {
         val request = HttpRequest.newBuilder(URI.create(url))
             .timeout(Duration.ofSeconds(8))
             .header("User-Agent", "kiwi-music/0.1.0 (Discord music bot)")
-        headers.forEach { [name, value] -> request.header(name, value) }
+        headers.forEach { (name, value) -> request.header(name, value) }
         if (body != null) request.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body))
         val response = client.send(request.build(), HttpResponse.BodyHandlers.ofString())
         when (response.statusCode()) {

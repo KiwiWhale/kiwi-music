@@ -100,7 +100,10 @@ class Resumer(
         player.loop = LoopMode.entries.firstOrNull { it.name == snapshot.loop } ?: LoopMode.OFF
         saved.requester?.let { session.requesters[track.encoded] = it }
         player.play(track)
-        if (!track.isStream && snapshot.positionMs > 0) player.seek(snapshot.positionMs.milliseconds)
+        if (!track.isStream && snapshot.positionMs > 0) {
+            player.seek(snapshot.positionMs.milliseconds)
+            session.jump(snapshot.positionMs)
+        }
         if (snapshot.paused) player.pause()
         println("[이어 재생] ${track.title}")
 

@@ -77,6 +77,8 @@ class PlayerManager(
         session.trackJob?.cancelAndJoin()
         session.track = track
         session.lyrics = null
+        session.silent = emptyList()
+        session.jump(0)
         session.searching = true
         session.offsetMs = store.offset(session.guildId, track)
         session.stoppedByUser = false

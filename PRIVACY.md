@@ -18,6 +18,7 @@
 
 - 재생: YouTube, SoundCloud
 - 링크 변환: Kurl, Odesli(song.link)
+- 가사 싱크 보정: SponsorBlock(영상 ID만)
 - 가사: LRCLIB, Unison, SimpMusic, NetEase Cloud Music(중국 서비스), 설정에 따라 Better Lyrics, LyricsPlus
 
 정보를 판매하거나 광고에 사용하지 않습니다.
@@ -48,6 +49,7 @@ Only what is needed to find a song: search terms, links, title, artist, duration
 
 - Playback: YouTube, SoundCloud
 - Link conversion: Kurl, Odesli (song.link)
+- Lyric timing: SponsorBlock (video ID only)
 - Lyrics: LRCLIB, Unison, SimpMusic, NetEase Cloud Music (a service in China), and Better Lyrics or LyricsPlus if enabled
 
 Data is not sold or used for advertising.

@@ -46,6 +46,7 @@ class PlayerControls(private val players: PlayerManager, private val voice: Voic
 
     suspend fun restart(context: InteractionContext) = run(context) {
         it.player.seek(Duration.ZERO)
+        it.jump(0)
         "처음부터 다시 재생해요"
     }
 

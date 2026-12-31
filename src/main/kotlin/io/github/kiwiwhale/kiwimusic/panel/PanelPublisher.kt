@@ -11,6 +11,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
+private const val DISCORD_EPOCH = 1_420_070_400_000L
+private const val MAX_AGE_MS = 50 * 60_000L
+
 /**
  * Keeps one panel per server. In a music channel it is a permanent message that gets edited;
  * anywhere else it is posted for a song and deleted afterwards.
@@ -31,10 +34,11 @@ class PanelPublisher(private val client: DiscordClient, private val channels: Mu
         val home = channels.get(guildId)
         if (home != null) {
             removeTemporary(guildId)
-            edit(guildId, home.channelId, home.panelId, view)
+            if (tooOld(home.panelId)) replace(guildId, home.channelId, home.panelId, view)
+            else edit(guildId, home.channelId, home.panelId, view)
         } else {
             val old = posted[guildId]
-            if (old != null && old.channelId == fallbackChannelId) {
+            if (old != null && old.channelId == fallbackChannelId && !tooOld(old.messageId)) {
                 client.edit(old.channelId, old.messageId, view)
             } else {
                 removeTemporary(guildId)
@@ -53,6 +57,21 @@ class PanelPublisher(private val client: DiscordClient, private val channels: Mu
     suspend fun clear(guildId: String) = locked(guildId) {
         removeTemporary(guildId)
         channels.get(guildId)?.let { edit(guildId, it.channelId, it.panelId, IdlePanel.view()) }
+    }
+
+    /**
+     * Discord lets a message over an hour old be edited only now and then, far too seldom for lyrics.
+     * A message id holds the time it was made.
+     */
+    private fun tooOld(messageId: String): Boolean {
+        val id = messageId.toLongOrNull() ?: return false
+        return System.currentTimeMillis() - ((id shr 22) + DISCORD_EPOCH) > MAX_AGE_MS
+    }
+
+    /** Posts the new panel before removing the old one, so the channel is never empty. */
+    private suspend fun replace(guildId: String, channelId: String, oldId: String, view: OutgoingMessage) {
+        channels.set(guildId, channels.get(guildId)!!.copy(panelId = client.send(channelId, view).id))
+        quietly { client.delete(channelId, oldId) }
     }
 
     private suspend fun removeTemporary(guildId: String) {

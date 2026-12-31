@@ -1,9 +1,9 @@
 package io.github.kiwiwhale.kiwimusic.command
 
-import io.github.kiwiwhale.kiwi.annotation.Component
-import io.github.kiwiwhale.kiwi.discord.annotation.Command
-import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 import io.github.kiwiwhale.kiwimusic.card.InfoCards
+import io.github.kiwiwhale.kiwi.annotation.Component
+import io.github.kiwiwhale.kiwi.discord.annotation.*
+import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 
 @Component
 class InfoCommands(private val bot: DiscordBot) {

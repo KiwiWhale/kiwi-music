@@ -44,6 +44,7 @@ class ControlCommands(
     @GuildOnly @Command("seek", "재생 위치 이동 (예: 1m 30s)")
     suspend fun seek(context: CommandContext, to: Duration) = controls.run(context) {
         it.player.seek(to)
+        it.jump(to.inWholeMilliseconds)
         "${TimeFormat.time(to.inWholeMilliseconds)}로 이동했어요"
     }
 
