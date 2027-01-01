@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Kotlin-2.5-9BD33F?style=flat-square&labelColor=12343B" alt="Kotlin 2.5">
-  <img src="https://img.shields.io/badge/kiwi-3.1.0-9BD33F?style=flat-square&labelColor=12343B" alt="kiwi 3.1.0">
+  <img src="https://img.shields.io/badge/kiwi-3.2.0-9BD33F?style=flat-square&labelColor=12343B" alt="kiwi 3.2.0">
   <img src="https://img.shields.io/badge/Lavalink-4.2.2-9BD33F?style=flat-square&labelColor=12343B" alt="Lavalink 4.2.2">
   <img src="https://img.shields.io/badge/license-Apache--2.0-9BD33F?style=flat-square&labelColor=12343B" alt="license Apache-2.0">
 </p>

@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwimusic.player
 
+import io.github.kiwiwhale.kiwi.quietly
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
 import io.github.kiwiwhale.kiwi.discord.message.Markdown
@@ -8,7 +9,6 @@ import io.github.kiwiwhale.kiwi.lavalink.Lavalink
 import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
 import io.github.kiwiwhale.kiwi.lavalink.player.LavalinkPlayer
 import io.github.kiwiwhale.kiwimusic.panel.PanelPublisher
-import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.coroutines.*
 import java.util.concurrent.ConcurrentHashMap
 
@@ -22,11 +22,10 @@ class PlayerManager(
     private val store: PlaybackStore,
     private val recommender: Recommender,
     private val voice: VoiceAccess,
+    /** Outlives sessions, so ending one from inside itself is safe. */
+    private val background: CoroutineScope,
 ) {
     private val sessions = ConcurrentHashMap<String, Session>()
-
-    /** Outlives sessions, so ending one from inside itself is safe. */
-    private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun session(guildId: String): Session? = sessions[guildId]
 

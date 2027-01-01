@@ -1,5 +1,8 @@
 package io.github.kiwiwhale.kiwimusic.channel
 
+import kotlin.time.Duration.Companion.seconds
+import io.github.kiwiwhale.kiwi.discord.action.deleteAfter
+import io.github.kiwiwhale.kiwi.quietly
 import io.github.kiwiwhale.kiwimusic.card.AddedCard
 import io.github.kiwiwhale.kiwimusic.card.Notice
 import io.github.kiwiwhale.kiwi.annotation.Component
@@ -11,8 +14,6 @@ import io.github.kiwiwhale.kiwi.discord.event.MessageCreate
 import io.github.kiwiwhale.kiwimusic.panel.PanelPublisher
 import io.github.kiwiwhale.kiwimusic.player.PlayService
 import io.github.kiwiwhale.kiwimusic.player.PlayerManager
-import io.github.kiwiwhale.kiwimusic.util.quietly
-import kotlinx.coroutines.delay
 import java.util.concurrent.ConcurrentHashMap
 
 /** In the music channel, a plain message is a song request. */
@@ -43,9 +44,9 @@ class MusicChannelListener(
 
         quietly {
             val answer = playService.play(guildId, author.id, message.channelId, query)
-            val notice = client.send(message.channelId, if (answer.added != null) AddedCard.of(answer, author.id) else Notice.of("${answer.text}\n<@${author.id}>"))
-            delay(6_000)
-            client.delete(message.channelId, notice.id)
+            val notice = if (answer.added != null) AddedCard.of(answer, author.id)
+            else Notice.of("${answer.text}\n<@${author.id}>")
+            client.send(message.channelId, notice).deleteAfter(6.seconds)
         }
     }
 

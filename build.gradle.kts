@@ -7,7 +7,7 @@ plugins {
 group = "io.github.kiwiwhale"
 version = "0.1.0"
 
-val kiwi = "3.1.0"
+val kiwi = "3.2.0"
 
 dependencies {
     implementation("io.github.kiwiwhale.kiwi:kiwi-discord:$kiwi")

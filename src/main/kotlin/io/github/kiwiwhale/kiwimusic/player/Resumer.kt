@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwimusic.player
 
+import io.github.kiwiwhale.kiwi.quietly
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.OnStart
 import io.github.kiwiwhale.kiwi.annotation.OnStop
@@ -8,7 +9,6 @@ import io.github.kiwiwhale.kiwi.discord.event.GuildAvailable
 import io.github.kiwiwhale.kiwi.discord.music.LoopMode
 import io.github.kiwiwhale.kiwi.lavalink.Lavalink
 import io.github.kiwiwhale.kiwi.lavalink.model.LavalinkTrack
-import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.coroutines.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
@@ -24,9 +24,8 @@ class Resumer(
     private val players: PlayerManager,
     private val voice: VoiceAccess,
     private val lavalink: Lavalink,
+    private val scope: CoroutineScope,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
     // A server becomes available again after every reconnect; restore only once.
     private val seen = ConcurrentHashMap.newKeySet<String>()
 
@@ -46,7 +45,6 @@ class Resumer(
             saveAll()
         } finally {
             store.closing = true
-            scope.cancel()
         }
     }
 

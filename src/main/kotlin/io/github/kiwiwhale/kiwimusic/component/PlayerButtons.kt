@@ -63,7 +63,7 @@ class PlayerButtons(
             ?: return context.reply(Notice.of("!!대기열이 비어 있어요", private = true))
         val view = QueueCard.page(current, player.upcoming, page)
         // Turn the page of our own private list; from the player, open a new one.
-        if (context.message?.isEphemeral == true) context.update(view) else context.reply(view)
+        context.updateOrReply(view)
     }
 
     @Button("music:lyrics:{page}")
@@ -73,6 +73,6 @@ class PlayerButtons(
         val lyrics = session?.lyrics
         if (track == null || lyrics == null) return context.reply(Notice.of("!!표시할 가사가 없어요", private = true))
         val view = LyricsCard.page(track, lyrics, page)
-        if (context.message?.isEphemeral == true) context.update(view) else context.reply(view)
+        context.updateOrReply(view)
     }
 }

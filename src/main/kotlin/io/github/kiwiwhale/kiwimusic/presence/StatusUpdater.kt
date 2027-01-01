@@ -1,19 +1,20 @@
 package io.github.kiwiwhale.kiwimusic.presence
 
+import io.github.kiwiwhale.kiwi.quietly
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.annotation.OnStart
-import io.github.kiwiwhale.kiwi.annotation.OnStop
 import io.github.kiwiwhale.kiwi.discord.bot.ActivityType
 import io.github.kiwiwhale.kiwi.discord.bot.DiscordBot
 import io.github.kiwiwhale.kiwimusic.player.PlayerManager
-import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.coroutines.*
 
 /** Shows under the bot's name how many servers are listening right now. */
 @Component
-class StatusUpdater(private val bot: DiscordBot, private val players: PlayerManager) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
+class StatusUpdater(
+    private val bot: DiscordBot,
+    private val players: PlayerManager,
+    private val scope: CoroutineScope,
+) {
     @OnStart
     fun start() {
         scope.launch {
@@ -33,9 +34,6 @@ class StatusUpdater(private val bot: DiscordBot, private val players: PlayerMana
             }
         }
     }
-
-    @OnStop
-    fun stop() = scope.cancel()
 
     companion object {
         const val WAITING = "🎧 신청곡 기다리는 중"

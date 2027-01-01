@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwimusic.profile
 
+import io.github.kiwiwhale.kiwi.quietly
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwi.discord.annotation.Subscribe
 import io.github.kiwiwhale.kiwi.discord.client.DiscordClient
@@ -7,10 +8,6 @@ import io.github.kiwiwhale.kiwi.discord.event.Ready
 import io.github.kiwiwhale.kiwi.store.Store
 import io.github.kiwiwhale.kiwimusic.config.MusicConfig
 import io.github.kiwiwhale.kiwimusic.util.Resources
-import io.github.kiwiwhale.kiwimusic.util.quietly
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import java.util.Base64
 
 /** "About me" on the bot's profile. Discord allows 400 characters. */
 private val DESCRIPTION = """
@@ -32,10 +29,7 @@ class ProfileSetup(private val client: DiscordClient, private val store: Store, 
         if (!config.applyProfile) return
         step("description") { client.editApplication(DESCRIPTION) }
         step("avatar") { client.editMe(avatar = Resources.bytes("profile/avatar.png")) }
-        step("banner") {
-            val image = Base64.getEncoder().encodeToString(Resources.bytes("profile/banner.png"))
-            client.request("PATCH", "/users/@me", buildJsonObject { put("banner", "data:image/png;base64,$image") })
-        }
+        step("banner") { client.editBanner(Resources.bytes("profile/banner.png")) }
     }
 
     /** Each part is remembered on its own, so one refusal does not repeat the others. */

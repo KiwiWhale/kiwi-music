@@ -1,5 +1,6 @@
 package io.github.kiwiwhale.kiwimusic
 
+import kotlin.time.Duration.Companion.seconds
 import io.github.kiwiwhale.kiwi.annotation.KiwiApplication
 import io.github.kiwiwhale.kiwi.discord.bot.ActivityType
 import io.github.kiwiwhale.kiwi.discord.entity.Intent
@@ -19,6 +20,8 @@ fun main() {
         // Privileged: turn on "Message Content Intent" in the Developer Portal, for the music channel.
         intents += Intent.MESSAGE_CONTENT
         intents += Intent.GUILD_MESSAGES
+        // Long enough not to react to someone switching channels and back.
+        aloneAfter = 1.5.seconds
         activity = StatusUpdater.WAITING
         activityType = ActivityType.CUSTOM
         // Joining voice goes through Lavalink, so kiwi cannot work these out for the invite link.

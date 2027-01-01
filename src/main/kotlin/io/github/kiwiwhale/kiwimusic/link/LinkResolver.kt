@@ -1,11 +1,11 @@
 package io.github.kiwiwhale.kiwimusic.link
 
+import io.github.kiwiwhale.kiwi.quietly
 import io.github.kiwiwhale.kiwi.annotation.Component
 import io.github.kiwiwhale.kiwimusic.config.MusicConfig
 import io.github.kiwiwhale.kiwimusic.lyrics.provider.Http
 import io.github.kiwiwhale.kiwimusic.lyrics.provider.str
 import io.github.kiwiwhale.kiwimusic.util.LinkPolicy
-import io.github.kiwiwhale.kiwimusic.util.quietly
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
